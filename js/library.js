@@ -26,14 +26,22 @@ dialog.addEventListener('gameloaded', (e) => {
 
 for (const input of statusInputs) {
   input.addEventListener('change', async () => {
-    const ok = await postAction('library-update.php', {
+
+    const updateEndpoint =
+      document.querySelector('.wishlist-page')
+        ? 'wishlist-update.php'
+        : 'library-update.php';
+
+    const ok = await postAction(updateEndpoint, {
       game_id: currentGameId,
       status: input.value,
     });
+
     if (!ok) {
       alert('Could not save that change.');
       return;
     }
+
     changed = true;
   });
 }
@@ -49,7 +57,14 @@ removeButton.addEventListener('click', async () => {
   if (!confirm('Remove this game from your library?')) {
     return;
   }
-  const ok = await postAction('library-remove.php', { game_id: currentGameId });
+const removeEndpoint =
+  document.querySelector('.wishlist-page')
+    ? 'wishlist-remove.php'
+    : 'library-remove.php';
+
+const ok = await postAction(removeEndpoint, {
+  game_id: currentGameId
+});
   if (!ok) {
     alert('Could not remove that game.');
     return;
@@ -57,7 +72,7 @@ removeButton.addEventListener('click', async () => {
   location.reload();
 });
 
-const libraryForm = document.querySelector('.library-form');
+const libraryForm = document.querySelector('.library-form') || document.querySelector('.wishlist-form') || document.querySelector('.browse-form');
 const sortDir = document.getElementById('sort-dir');
 
 // Changing the sort menu re-submits the form right away.

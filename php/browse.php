@@ -1,14 +1,74 @@
 <?php
 require __DIR__ . '/includes/db.php';
 require __DIR__ . '/includes/auth.php';
-$activeNav = 'browse';
+require __DIR__ . '/includes/functions.php';
+require_login();
+$activeNav = 'Browse';
+
+$f = read_game_filters($_GET);
+
+$sortOptions = [
+    'title'    => 'g.game_name',
+    'platform' => 'p.platform_name',
+    'added'    => 'w.added_at',
+];
+
+[$sort, $dir] = read_sort($_GET, $sortOptions, 'title');
+
+$q            = $f['search'];
+$selPlatforms = $f['platforms'];
+$selTags      = $f['tags'];
+
+$stmt = $pdo->prepare(
+    'SELECT DISTINCT p.platform_id, p.platform_name
+     FROM WishlistEntries w
+     JOIN Games g ON g.game_id = w.game_id
+     JOIN Platforms p ON p.platform_id = g.platform_id
+     WHERE w.user_id = ?
+     ORDER BY p.platform_name'
+);
+
+$stmt->execute([$_SESSION['user_id']]);
+$platformOptions = $stmt->fetchAll();
+
+$tagsByCategory = load_tags_by_category($pdo);
+
+$sql = 'SELECT
+            g.game_id, g.game_name, g.cover_image,
+            p.platform_name
+        FROM Games g
+        JOIN Platforms p ON p.platform_id = g.platform_id
+        WHERE 1=1';
+
+$params = [];
+
+[$filterSql, $filterParams] = game_filter_sql($f);
+
+$sql .= $filterSql;
+
+$params = array_merge(
+    $params,
+    $filterParams
+);
+
+$stmt = $pdo->prepare($sql);
+$stmt->execute($params);
+
+$games = $stmt->fetchAll();
+$total = count($games);
+// temporary placeholders for stats and pie chart
+$counts = [];
+$colors = [];
+$pie = 'var(--surface)';
+
 ?>
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Browse Catalog</title>
+    <title>Browse Games</title>
+    <link rel="icon" type="image/png" href="../images/flavicon.png" />
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -17,158 +77,134 @@ $activeNav = 'browse';
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500&family=Oxanium:wght@500&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
 
     <!-- css -->
-    <link rel="stylesheet" href="../css/browse.css">
     <link rel="stylesheet" href="../css/base.css">
+    <link rel="stylesheet" href="../css/browse.css">
+
+    <meta name="csrf-token" content="<?= htmlspecialchars(csrf_token()) ?>">
+
 </head>
 
-<body>
+<body id="top">
 <?php require __DIR__ . '/includes/header.php'; ?>
-
 <div class="browse-page">
 
     <main class="browse-content">
+        <form method="get" class="browse-form">
+            <aside class="sidebar">
 
-        <aside class="sidebar">
+                <section class="stats-card">
+                    <div class="stats-grid">
+                        <div class="stats-list-container">
+                            <h2>Your Stats</h2>
+                            <ul class="stats-list">
+                                <!-- begin foreach php -->
+                                <?php foreach ($counts as $status => $n): ?>
+                                    <li>
+                                        <span class = "dot"
+                                        style="background: <?= $colors[$status] ?>"></span>
+                                        <span><?= htmlspecialchars($status) ?>: <?= $n ?></span>
+                                        <strong><?= $n ?></strong>
+                                    </li>
+                                <?php endforeach; ?> <!-- end foreach php-->
+                            </ul>
+                            <hr class="stats-divider">
+                            <p class="stats-total">Total: <?= $total ?></p>
+                        </div>
+                        <div class="pie" style="background: <?= $pie ?>" role="img" aria-label="Wishlist breakdown by status"></div>
+                    </div>
+                </section>
+                <section class="filters-card">
+                    <div class="filters-scroll">
 
-            <section class="stats-card">
+<!-- no status filter added for browse (or browse/catalog) -->
 
-                <h2>Your Stats</h2>
+                        <div class="filter-group">
+                            <h2 id="platform">Platform</h2>
+                            <?php foreach ($platformOptions as $p): ?>
+                                <label>
+                                    <input type="checkbox" name="platform[]" value="<?= (int) $p['platform_id'] ?>"
+                                        <?= in_array((int) $p['platform_id'], $selPlatforms, true) ? 'checked' : '' ?>>
+                                    <?= htmlspecialchars($p['platform_name']) ?>
+                                </label>
+                            <?php endforeach; ?>
+                        </div>
 
-                <div class="pie-chart-placeholder">
-                </div>
+                        <?php require __DIR__ . '/includes/filter-tags.php'; ?>
+
+                        <a href="browse.php" class="clear-filters">Clear all</a>
+
+                    </div>
+                </section>
+            </aside>
+            <section class="browse-main">
+                <section class="toolbar">
+
+                    <div class="field">
+                        <input type="search" id="search" name="search" autocomplete="off"
+                            placeholder="Search" value="<?= htmlspecialchars($q) ?>">
+                    </div>
+
+                    <select class="sort-dropdown" name="sort">
+                        <option value="title"    <?= $sort === 'title'    ? 'selected' : '' ?>>Alphabetical</option>
+                        <option value="platform" <?= $sort === 'platform' ? 'selected' : '' ?>>Platform</option>
+                        <option value="added"    <?= $sort === 'added'    ? 'selected' : '' ?>>Date Added</option>
+                    </select>
+
+                    <input type="hidden" name="dir" id="sort-dir" value="<?= $dir ?>">
+                    <button type="button" id="sort-by" class="sort-by-button"
+                            aria-label="Reverse sort direction"><?= $dir === 'asc' ? '↑' : '↓' ?></button>
+
+                </section>
+
+                <section class="game-grid">
+                    <?php if (!$games): ?>
+                        <?php if ($total === 0): ?>
+                            <p>No games match your filters. <a href="catalog.php">Browse the catalog</a> to add games.</p>
+                        <?php else: ?>
+                            <p>No games match.</p>
+                        <?php endif; ?>
+                    <?php endif; ?>
+                    <?php foreach ($games as $g): ?>
+                        <?php render_game_card($g); ?>
+                    <?php endforeach; ?>
+                </section>
 
             </section>
-
-            <section class="filters-card">
-
-                <!-- <h2>Filters</h2> -->
-
-                <div class="filter-group">
-                    <h3>Status</h3>
-
-                    <label><input type="checkbox"> Backlog</label>
-                    <label><input type="checkbox"> Playing</label>
-                    <label><input type="checkbox"> On Hold</label>
-                    <label><input type="checkbox"> Completed</label>
-
-                </div>
-
-                <div class="filter-group">
-                    <h3>Platform</h3>
-
-                    <label><input type="checkbox"> PC</label>
-                    <label><input type="checkbox"> Nintendo Switch</label>
-                    <label><input type="checkbox"> PlayStation</label>
-                    <label><input type="checkbox"> Xbox</label>
-                    <label><input type="checkbox"> Mobile</label>
-                    <label><input type="checkbox"> Emulator</label>
-                </div>
-
-            </section>
-
-        </aside>
-
-        <section class="library-main">
-
-            <section class="toolbar">
-
-                <input
-                    type="text"
-                    placeholder="Search"
-                    class="search-input">
-
-                <select class="sort-dropdown">
-                    <option>Alphabetical</option>
-                    <option>Release Date</option>
-                    <option>Completion Status</option>
-                    
-                </select>
-
-            </section>
-
-            <section class="game-grid">
-<!-- added a bunch of game cards to test the scroll feature of the game grid, not running yet, JS or CSS? -->
-                <div class="game-card"></div>
-                <div class="game-card"></div>
-                <div class="game-card"></div>
-                <div class="game-card"></div>
-                <div class="game-card"></div>
-                <div class="game-card"></div>
-                <div class="game-card"></div>
-                <div class="game-card"></div>
-                <div class="game-card"></div>
-                <div class="game-card"></div>
-                <div class="game-card"></div>
-                <div class="game-card"></div>
-                <div class="game-card"></div>
-                <div class="game-card"></div>
-                <div class="game-card"></div>
-                <div class="game-card"></div>
-                <div class="game-card"></div>
-                <div class="game-card"></div>
-                <div class="game-card"></div>
-                <div class="game-card"></div>
-                <div class="game-card"></div>
-                <div class="game-card"></div>
-                <div class="game-card"></div>
-                <div class="game-card"></div>
-                <div class="game-card"></div>
-                <div class="game-card"></div>
-                <div class="game-card"></div>
-                <div class="game-card"></div>
-                <div class="game-card"></div>
-                <div class="game-card"></div>
-                <div class="game-card"></div>
-                <div class="game-card"></div>
-                <div class="game-card"></div>
-                <div class="game-card"></div>
-                <div class="game-card"></div>
-                <div class="game-card"></div>
-                <div class="game-card"></div>
-                <div class="game-card"></div>
-                <div class="game-card"></div>
-                <div class="game-card"></div>
-                <div class="game-card"></div>
-                <div class="game-card"></div>
-                <div class="game-card"></div>
-                <div class="game-card"></div>
-                <div class="game-card"></div>
-                <div class="game-card"></div>
-                <div class="game-card"></div>
-                <div class="game-card"></div>
-                <div class="game-card"></div>
-                <div class="game-card"></div>
-                <div class="game-card"></div>
-                <div class="game-card"></div>
-                <div class="game-card"></div>
-                <div class="game-card"></div>
-                <div class="game-card"></div>
-                <div class="game-card"></div>
-                <div class="game-card"></div>
-                <div class="game-card"></div>
-                <div class="game-card"></div>
-                <div class="game-card"></div>
-                <div class="game-card"></div>
-                <div class="game-card"></div>
-                <div class="game-card"></div>
-                <div class="game-card"></div>
-                <div class="game-card"></div>
-                <div class="game-card"></div>
-                <div class="game-card"></div>
-                <div class="game-card"></div>
-                <div class="game-card"></div>
-                <div class="game-card"></div>
-                <div class="game-card"></div>
-                <!-- for each game in the library, create a card with the game title, image, and a button to add it to the wishlist. Use PHP to loop through the library items and generate the HTML for each game card dynamically. -->
-            </section>
-
-        </section>
-
+        </form>
     </main>
 
 </div>
-<div class="footer">
+
+<!-- games layout begin -->
+
+<dialog id="game-dialog" class="game-dialog">
+  <button type="button" class="dialog-close" aria-label="Close">&times;</button>
+  <img id="dialog-cover" class="dialog-cover" src="" alt="">
+  <div class="dialog-body">
+    <h2 id="dialog-title"></h2>
+    <p id="dialog-platform" class="dialog-meta"></p>
+    <p id="dialog-description"></p>
+    <ul id="dialog-tags" class="tag-list"></ul>
+    <div class="status-control" role="radiogroup" aria-label="Play status">
+        <label><input type="radio" name="status" value="Wishlist"><span>Wishlist</span></label>
+        <label><input type="radio" name="status" value="Backlog"><span>Backlog</span></label>
+        <label><input type="radio" name="status" value="Playing"><span>Playing</span></label>
+        <label><input type="radio" name="status" value="On Hold"><span>On Hold</span></label>
+        <label><input type="radio" name="status" value="Completed"><span>Completed</span></label>
+    </div>
+
+    
+  </div>
+</dialog>
+
+<!-- <div class="footer">
     <p>&copy; 2026 Backtrack. All rights reserved.</p>
-</div>
+</div> -->
+
+<button type="button" id="back-to-top" class="back-to-top-button" aria-label="Back to top">↑</button>
+
+<!-- ADD SCRIPTS HERE -->
+<script src="../js/game-dialog.js"></script>
+<script src="../js/library.js"></script>
 </body>
 </html>

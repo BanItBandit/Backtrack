@@ -13,8 +13,8 @@ $navAdmin = (bool) $navUser['is_admin'];
 
 $links = [
     'library'  => ['library.php',  'Library'],
-    'browse'  => ['browse.php',  'Browse'],
     'wishlist' => ['wishlist.php', 'Wishlist'],
+    'browse'  => ['browse.php',  'Browse'],
     'picker'   => ['picker.php',   'Game Picker'],
 ];
 ?>

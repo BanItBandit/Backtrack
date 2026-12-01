@@ -183,28 +183,26 @@ $pie = $total > 0
 
                     </div>
                 </section>
-
-                
-
             </aside>
 
             <section class="library-main">
+                <div class="playing-scroll">
+                    <section class="currently-playing">
 
-                <section class="currently-playing">
+                        <h2>Games Being Played</h2>
 
-                    <h2>Games Being Played</h2>
+                        <div class="horizontal-games">
+                            <?php if (!$playing): ?>
+                                <p>Nothing in progress yet. Set a game to Playing to see it here.</p>
+                            <?php endif; ?>
 
-                    <div class="horizontal-games">
-                        <?php if (!$playing): ?>
-                            <p>Nothing in progress yet. Set a game to Playing to see it here.</p>
-                        <?php endif; ?>
+                            <?php foreach ($playing as $g): ?>
+                                <?php render_game_card($g, 'game-banner'); ?>
+                            <?php endforeach; ?>
+                        </div>
 
-                        <?php foreach ($playing as $g): ?>
-                            <?php render_game_card($g, 'game-banner'); ?>
-                        <?php endforeach; ?>
-                    </div>
-
-                </section>
+                    </section>
+                </div>
 
                 <section class="toolbar">
 

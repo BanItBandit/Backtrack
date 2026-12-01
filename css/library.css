@@ -199,6 +199,15 @@
   font-family: var(--font-heading);
 }
 
+/* attempting scroll behavior like with filters , not working for currently playing */
+.playing-scroll {
+  height: 100%;
+  overflow-x: auto;
+  padding-right: 0.5rem;   /* gap between the content and the scrollbar */
+  scrollbar-width: thin;
+  scrollbar-color: var(--violet) transparent;
+}
+
 .horizontal-games {
   display: flex;
   gap: 1rem;
