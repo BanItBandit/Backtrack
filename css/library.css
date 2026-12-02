@@ -20,6 +20,7 @@
 }
 
 .library-main {
+  min-width: 0;
   flex: 1;
   display: flex;
   flex-direction: column;
@@ -197,15 +198,6 @@
   padding: 1.27rem;
   background-color: #23293a;
   font-family: var(--font-heading);
-}
-
-/* attempting scroll behavior like with filters , not working for currently playing */
-.playing-scroll {
-  height: 100%;
-  overflow-x: auto;
-  padding-right: 0.5rem;   /* gap between the content and the scrollbar */
-  scrollbar-width: thin;
-  scrollbar-color: var(--violet) transparent;
 }
 
 .horizontal-games {

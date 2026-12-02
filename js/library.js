@@ -18,19 +18,39 @@ backToTopButton.addEventListener('click', () => {
 });
 
 // When a game loads, tick the radio that matches its status.
+// dialog.addEventListener('gameloaded', (e) => {
+//   for (const input of statusInputs) {
+//     input.checked = (input.value === e.detail.status);
+//   }
+// });
+
 dialog.addEventListener('gameloaded', (e) => {
+
   for (const input of statusInputs) {
-    input.checked = (input.value === e.detail.status);
+    input.checked = false;
   }
+
+  // Only Library should pre-select a status
+  if (document.querySelector('.library-page')) {
+    for (const input of statusInputs) {
+      input.checked = (input.value === e.detail.status);
+    }
+  }
+
 });
 
 for (const input of statusInputs) {
   input.addEventListener('change', async () => {
 
-    const updateEndpoint =
-      document.querySelector('.wishlist-page')
-        ? 'wishlist-update.php'
-        : 'library-update.php';
+    let updateEndpoint = 'library-update.php';
+
+    if (document.querySelector('.wishlist-page')) {
+      updateEndpoint = 'wishlist-update.php';
+    }
+
+    if (document.querySelector('.browse-page')) {
+      updateEndpoint = 'browse-update.php';
+    }
 
     const ok = await postAction(updateEndpoint, {
       game_id: currentGameId,
@@ -53,14 +73,20 @@ dialog.addEventListener('close', () => {
   }
 });
 
+
 removeButton.addEventListener('click', async () => {
   if (!confirm('Remove this game from your library?')) {
     return;
   }
-const removeEndpoint =
-  document.querySelector('.wishlist-page')
-    ? 'wishlist-remove.php'
-    : 'library-remove.php';
+  let removeEndpoint = 'library-remove.php';
+
+  if (document.querySelector('.wishlist-page')) {
+    removeEndpoint = 'wishlist-remove.php';
+  }
+
+  if (document.querySelector('.browse-page')) {
+    removeEndpoint = null; // No remove button on browse, so this should never happen.
+  }
 
 const ok = await postAction(removeEndpoint, {
   game_id: currentGameId

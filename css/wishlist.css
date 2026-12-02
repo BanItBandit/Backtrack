@@ -369,6 +369,12 @@
   background: var(--violet);
   border-radius: 0.4rem;
   transition: transform 0.25s ease;
+
+  opacity: 0;
+}
+
+.status-control:has(input:checked)::before {
+  opacity: 1;
 }
 
 .status-control:has(label:nth-child(2) input:checked)::before {

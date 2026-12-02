@@ -3,7 +3,7 @@ require __DIR__ . '/includes/db.php';
 require __DIR__ . '/includes/auth.php';
 require __DIR__ . '/includes/functions.php';
 require_login();
-$activeNav = 'Browse';
+$activeNav = 'browse';
 
 $f = read_game_filters($_GET);
 
@@ -19,17 +19,15 @@ $q            = $f['search'];
 $selPlatforms = $f['platforms'];
 $selTags      = $f['tags'];
 
-$stmt = $pdo->prepare(
-    'SELECT DISTINCT p.platform_id, p.platform_name
-     FROM WishlistEntries w
-     JOIN Games g ON g.game_id = w.game_id
-     JOIN Platforms p ON p.platform_id = g.platform_id
-     WHERE w.user_id = ?
-     ORDER BY p.platform_name'
+
+$stmt = $pdo->query(
+    'SELECT platform_id, platform_name
+     FROM Platforms
+     ORDER BY platform_name'
 );
 
-$stmt->execute([$_SESSION['user_id']]);
 $platformOptions = $stmt->fetchAll();
+
 
 $tagsByCategory = load_tags_by_category($pdo);
 
@@ -55,11 +53,47 @@ $stmt = $pdo->prepare($sql);
 $stmt->execute($params);
 
 $games = $stmt->fetchAll();
-$total = count($games);
-// temporary placeholders for stats and pie chart
-$counts = [];
-$colors = [];
-$pie = 'var(--surface)';
+$stmt = $pdo->prepare(
+    'SELECT status, COUNT(*)
+     FROM UserLibraryEntries
+     WHERE user_id = ?
+     GROUP BY status'
+);
+
+$stmt->execute([$_SESSION['user_id']]);
+
+$counts = array_merge(
+    array_fill_keys(['Backlog', 'Playing', 'On Hold', 'Completed'], 0),
+    $stmt->fetchAll(PDO::FETCH_KEY_PAIR)
+);
+
+$total = array_sum($counts);
+
+$colors = [
+    'Backlog'   => 'var(--muted)',
+    'Playing'   => 'var(--violet)',
+    'On Hold'   => 'var(--accent)',
+    'Completed' => 'var(--sky)',
+];
+
+$stops = [];
+$start = 0;
+
+foreach ($counts as $status => $n) {
+    if ($n === 0) {
+        continue;
+    }
+
+    $end = $start + ($n / $total * 100);
+
+    $stops[] = "{$colors[$status]} {$start}% {$end}%";
+
+    $start = $end;
+}
+
+$pie = $total > 0
+    ? 'conic-gradient(' . implode(', ', $stops) . ')'
+    : 'var(--surface)';
 
 ?>
 <!DOCTYPE html>
@@ -102,7 +136,7 @@ $pie = 'var(--surface)';
                                     <li>
                                         <span class = "dot"
                                         style="background: <?= $colors[$status] ?>"></span>
-                                        <span><?= htmlspecialchars($status) ?>: <?= $n ?></span>
+                                        <span><?= htmlspecialchars($status) ?>:</span>
                                         <strong><?= $n ?></strong>
                                     </li>
                                 <?php endforeach; ?> <!-- end foreach php-->
@@ -113,10 +147,9 @@ $pie = 'var(--surface)';
                         <div class="pie" style="background: <?= $pie ?>" role="img" aria-label="Wishlist breakdown by status"></div>
                     </div>
                 </section>
+
                 <section class="filters-card">
                     <div class="filters-scroll">
-
-<!-- no status filter added for browse (or browse/catalog) -->
 
                         <div class="filter-group">
                             <h2 id="platform">Platform</h2>
@@ -159,7 +192,7 @@ $pie = 'var(--surface)';
                 <section class="game-grid">
                     <?php if (!$games): ?>
                         <?php if ($total === 0): ?>
-                            <p>No games match your filters. <a href="catalog.php">Browse the catalog</a> to add games.</p>
+                            <p>No games match your filters. <a href="browse.php">Browse the catalog</a> to add games.</p>
                         <?php else: ?>
                             <p>No games match.</p>
                         <?php endif; ?>
@@ -189,7 +222,6 @@ $pie = 'var(--surface)';
         <label><input type="radio" name="status" value="Wishlist"><span>Wishlist</span></label>
         <label><input type="radio" name="status" value="Backlog"><span>Backlog</span></label>
         <label><input type="radio" name="status" value="Playing"><span>Playing</span></label>
-        <label><input type="radio" name="status" value="On Hold"><span>On Hold</span></label>
         <label><input type="radio" name="status" value="Completed"><span>Completed</span></label>
     </div>
 

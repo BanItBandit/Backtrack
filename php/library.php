@@ -54,6 +54,7 @@ $stmt = $pdo->prepare(
      WHERE l.user_id = ?
      ORDER BY p.platform_name'
 );
+
 $stmt->execute([$_SESSION['user_id']]);
 $platformOptions = $stmt->fetchAll();
 
@@ -150,8 +151,6 @@ $pie = $total > 0
                     </div>
                 </section>
 
-
-
                 <section class="filters-card">
                     <div class="filters-scroll">
 
@@ -186,23 +185,23 @@ $pie = $total > 0
             </aside>
 
             <section class="library-main">
-                <div class="playing-scroll">
-                    <section class="currently-playing">
+                <!-- Added a scrollable container for the currently playing section , not working how we want yet-->
 
-                        <h2>Games Being Played</h2>
+                <section class="currently-playing">
 
-                        <div class="horizontal-games">
-                            <?php if (!$playing): ?>
-                                <p>Nothing in progress yet. Set a game to Playing to see it here.</p>
-                            <?php endif; ?>
+                    <h2>Games Being Played</h2>
 
-                            <?php foreach ($playing as $g): ?>
-                                <?php render_game_card($g, 'game-banner'); ?>
-                            <?php endforeach; ?>
-                        </div>
+                    <div class="horizontal-games">
+                        <?php if (!$playing): ?>
+                            <p>Nothing in progress yet. Set a game to Playing to see it here.</p>
+                        <?php endif; ?>
 
-                    </section>
-                </div>
+                        <?php foreach ($playing as $g): ?>
+                            <?php render_game_card($g, 'game-banner'); ?>
+                        <?php endforeach; ?>
+                    </div>
+
+                </section>
 
                 <section class="toolbar">
 

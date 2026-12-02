@@ -56,11 +56,47 @@ $stmt = $pdo->prepare($sql);
 $stmt->execute($params);
 
 $games = $stmt->fetchAll();
-$total = count($games);
-// temporary placeholders for stats and pie chart
-$counts = [];
-$colors = [];
-$pie = 'var(--surface)';
+$stmt = $pdo->prepare(
+    'SELECT status, COUNT(*)
+     FROM UserLibraryEntries
+     WHERE user_id = ?
+     GROUP BY status'
+);
+
+$stmt->execute([$_SESSION['user_id']]);
+
+$counts = array_merge(
+    array_fill_keys(['Backlog', 'Playing', 'On Hold', 'Completed'], 0),
+    $stmt->fetchAll(PDO::FETCH_KEY_PAIR)
+);
+
+$total = array_sum($counts);
+
+$colors = [
+    'Backlog'   => 'var(--muted)',
+    'Playing'   => 'var(--violet)',
+    'On Hold'   => 'var(--accent)',
+    'Completed' => 'var(--sky)',
+];
+
+$stops = [];
+$start = 0;
+
+foreach ($counts as $status => $n) {
+    if ($n === 0) {
+        continue;
+    }
+
+    $end = $start + ($n / $total * 100);
+
+    $stops[] = "{$colors[$status]} {$start}% {$end}%";
+
+    $start = $end;
+}
+
+$pie = $total > 0
+    ? 'conic-gradient(' . implode(', ', $stops) . ')'
+    : 'var(--surface)';
 
 ?>
 <!DOCTYPE html>
@@ -103,7 +139,7 @@ $pie = 'var(--surface)';
                                     <li>
                                         <span class = "dot"
                                         style="background: <?= $colors[$status] ?>"></span>
-                                        <span><?= htmlspecialchars($status) ?>: <?= $n ?></span>
+                                        <span><?= htmlspecialchars($status) ?>:</span>
                                         <strong><?= $n ?></strong>
                                     </li>
                                 <?php endforeach; ?> <!-- end foreach php-->
