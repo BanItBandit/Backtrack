@@ -237,6 +237,6 @@ $pie = $total > 0
 
 <!-- ADD SCRIPTS HERE -->
 <script src="../js/game-dialog.js"></script>
-<script src="../js/library.js"></script>
+<script src="../js/browse.js"></script>
 </body>
 </html>

@@ -17,12 +17,6 @@ backToTopButton.addEventListener('click', () => {
   });
 });
 
-// When a game loads, tick the radio that matches its status.
-// dialog.addEventListener('gameloaded', (e) => {
-//   for (const input of statusInputs) {
-//     input.checked = (input.value === e.detail.status);
-//   }
-// });
 
 dialog.addEventListener('gameloaded', (e) => {
 
@@ -48,9 +42,9 @@ for (const input of statusInputs) {
       updateEndpoint = 'wishlist-update.php';
     }
 
-    if (document.querySelector('.browse-page')) {
-      updateEndpoint = 'browse-update.php';
-    }
+    // if (document.querySelector('.browse-page')) {
+    //   updateEndpoint = 'browse-update.php';
+    // }
 
     const ok = await postAction(updateEndpoint, {
       game_id: currentGameId,
