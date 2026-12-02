@@ -152,10 +152,10 @@ $activeNav = 'library';       // which nav link to highlight
 - [x] Hosting and database connection
 - [x] Route guards (`require_login()` / `require_admin()`)
 - [x] My Library
-- [ ] Catalog
-- [ ] Wishlist
-- [ ] Game Picker
-- [ ] Settings and admin tools
+- [x] Catalog
+- [x] Wishlist
+- [x] Game Picker
+- [x] Settings and admin tools
 - [ ] Responsive pass and testing
 - [ ] User documentation and presentation
 

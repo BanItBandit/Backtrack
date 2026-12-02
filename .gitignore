@@ -9,3 +9,6 @@ Thumbs.db
 
 # Local database credentials (each person has their own)
 php/includes/config.php
+
+# Account details (each person has their own)
+accountDetails.txt
