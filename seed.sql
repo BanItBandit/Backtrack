@@ -16,7 +16,7 @@ USE backtrack;
 -- INSERT IGNORE: harmless if the row was already added by hand.
 -- ---------------------------------------------------------
 INSERT IGNORE INTO Users (user_id, username, display_name, email, password_hash, is_admin)
-VALUES (1, 'testuser', 'Test User', 'test@example.com', 'not-a-real-hash', TRUE);
+VALUES (1, 'testuser', 'Test User', 'test@example.com', '$2y$10$kcOWKpP10U7PqjJDeSOKfu4eWs5SRio7.Q7O4mZMc/q5wemOJh7Ie', TRUE);
 
 
 -- ---------------------------------------------------------

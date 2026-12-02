@@ -13,7 +13,7 @@
 
 .settings-card {
   width: 100%;
-  max-width: 540px;
+  max-width: 1000px;
   background: var(--surface);
   padding: 1.5rem;
 }
@@ -22,7 +22,7 @@
 /* ---------- 6. Settings headings ---------- */
 .settings-card h1,
 .settings-card h2 {
-  text-align: center;
+  text-align: left;
   font-size: 1.5rem;
 }
 
@@ -32,6 +32,11 @@
 
 .settings-card h2 {
   margin-top: 3rem;
+  margin-bottom: 1rem;
+}
+
+.settings-card h3 {
+  margin-top: 2rem;
   margin-bottom: 1rem;
 }
 
@@ -75,6 +80,7 @@
 
 .save-account {
   background: var(--violet);
+  margin-bottom: 1rem;
 }
 
 .save-password {
@@ -88,36 +94,524 @@
   background: var(--sky);
 }
 
-
-/* ---------- 8. Responsive layout ---------- */
-@media (max-width: 850px) {
-  .navbar {
-    flex-direction: column;
-    gap: 1rem;
-    padding: 1rem;
-  }
-
-  .nav-links {
-    flex-wrap: wrap;
-    justify-content: center;
-    gap: 1.5rem;
-  }
+.username-disabled {
+  cursor: not-allowed;
 }
 
-@media (max-width: 500px) {
+.username-disabled:disabled {
+  color: var(--muted);
+  opacity: 1;
+  -webkit-text-fill-color: var(--muted);
+}
+
+#delete-account-button-safe {
+  margin-bottom: 0;
+}
+
+.status-control {
+  position: relative;
+  display: flex;
+  gap: 0.25rem;
+  padding: 0.25rem;
+  background: var(--bg);
+  border-radius: 0.5rem;
+}
+
+.status-control::before {
+  content: '';
+  position: absolute;
+  top: 0.25rem;
+  bottom: 0.25rem;
+  left: 0.25rem;
+  width: var(--tab-width);
+  background: var(--violet);
+  border-radius: 0.4rem;
+  transition: transform 0.25s ease;
+}
+
+.user-tabs {
+  --option-count: 3;
+  --tab-width: calc((100% - 1rem) / 3);
+}
+
+.admin-tabs {
+  --option-count: 4;
+  --tab-width: calc((100% - 1.25rem) / 4);
+}
+
+.status-control:has(label:nth-child(2) input:checked)::before {
+  transform: translateX(calc(100% + 0.25rem));
+}
+
+.status-control:has(label:nth-child(3) input:checked)::before {
+  transform: translateX(calc(200% + 0.5rem));
+}
+
+.status-control:has(label:nth-child(4) input:checked)::before {
+  transform: translateX(calc(300% + 0.75rem));
+}
+
+.status-control label {
+  flex: 1;
+  position: relative;
+}
+
+.status-control input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.status-control span {
+  position: relative;
+  z-index: 1;
+  display: block;
+  padding: 0.5rem 0.25rem;
+  border-radius: 0.4rem;
+  text-align: center;
+  font-size: 0.85rem;
+  cursor: pointer;
+}
+
+.status-control input:focus-visible + span {
+  outline: 2px solid var(--sky);
+}
+
+.delete-confirm {
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  width: min(90%, 640px);
+  background: var(--surface);
+  color: var(--text);
+  border: 1px solid var(--danger);
+  border-radius: 0.5rem;
+}
+
+.delete-confirm p {
+  margin-bottom: 1.75rem;
+}
+
+.cancel-button {
+  margin-bottom: 1.25rem;
+  background: var(--violet);
+  color: var(--text);
+}
+
+.cancel-button:hover {
+  background: var(--sky);
+}
+
+.delete-button {
+  background: var(--danger);
+  color: var(--text);
+  margin-bottom: 1.25rem;
+}
+
+.delete-button:hover {
+  animation: tilt-shake 0.4s infinite;
+}
+
+@keyframes tilt-shake {
+  0%, 100% { transform: rotate(0deg); }
+  25% { transform: rotate(-0.2deg); }
+  75% { transform: rotate(0.2deg); }
+}
+
+
+
+/* ---------- Admin dashboard ---------- */
+
+.admin-section {
+  margin-top: 3rem;
+}
+
+.admin-section > h3 {
+  padding-bottom: 0.75rem;
+  border-bottom: 1px solid var(--muted);
+  margin-bottom: 1.5rem;
+}
+
+.admin-panel {
+  background: var(--bg);
+  border: 1px solid var(--muted);
+  border-radius: 0.5rem;
+  padding: 1.5rem;
+  margin-bottom: 1.5rem;
+}
+
+.admin-panel h4 {
+  font-family: var(--font-heading);
+  font-size: 1.1rem;
+  margin-bottom: 1.25rem;
+}
+
+/* ---------- Admin form fields ---------- */
+
+.admin-panel .field {
+  margin-bottom: 1rem;
+}
+
+.admin-panel .field label {
+  display: block;
+  margin-bottom: 0.5rem;
+  font-size: 0.9rem;
+}
+
+.admin-panel .field input,
+.admin-panel .field select,
+.admin-panel .field textarea {
+  width: 100%;
+  background: var(--surface);
+  color: var(--text);
+  border: 1px solid var(--muted);
+  border-radius: 4px;
+  padding: 0.85rem 1rem;
+  font: inherit;
+}
+
+.admin-panel .field input {
+  margin-bottom: 0;
+}
+
+.admin-panel .field textarea {
+  min-height: 120px;
+  resize: vertical;
+}
+
+.admin-panel .field input:focus,
+.admin-panel .field select:focus,
+.admin-panel .field textarea:focus {
+  outline: 2px solid var(--violet);
+  outline-offset: 1px;
+}
+
+.admin-panel .field input::placeholder,
+.admin-panel .field textarea::placeholder,
+.admin-filters input::placeholder {
+  color: var(--text);
+  opacity: 0.6;
+}
+
+.admin-panel .field input[type="file"] {
+  padding: 0.65rem;
+  cursor: pointer;
+}
+
+.admin-panel small {
+  display: block;
+  color: var(--muted);
+  margin-top: 0.5rem;
+  font-size: 0.8rem;
+}
+
+/* ---------- Paired player count fields ---------- */
+
+.field-row {
+  display: flex;
+  gap: 1rem;
+}
+
+.field-row input {
+  flex: 1;
+  min-width: 0;
+}
+
+/* ---------- Admin search and filters ---------- */
+
+.admin-filters {
+  display: flex;
+  gap: 0.75rem;
+  margin-bottom: 1.5rem;
+}
+
+.admin-filters input,
+.admin-filters select {
+  min-width: 0;
+  flex: 1;
+  background: var(--surface);
+  color: var(--text);
+  border: 1px solid var(--muted);
+  border-radius: 4px;
+  padding: 0.85rem 1rem;
+  font: inherit;
+}
+
+.admin-filters input:focus,
+.admin-filters select:focus {
+  outline: 2px solid var(--violet);
+  outline-offset: 1px;
+}
+
+/* ---------- Admin result containers ---------- */
+
+#existing-games,
+#existing-tags,
+#user-accounts,
+#user-requests {
+  width: 100%;
+  overflow-x: auto;
+}
+
+/* ---------- Responsive layout ---------- */
+
+@media (max-width: 650px) {
   .settings-main {
-    padding: 0 1rem 2rem;
+    padding: 0 0.75rem 1.5rem;
   }
 
   .settings-card {
-    padding: 1.25rem;
+    padding: 1rem;
   }
 
-  .nav-links {
-    gap: 1rem;
+  .admin-panel {
+    padding: 1rem;
   }
 
-  .nav-links a {
-    font-size: 0.9rem;
+  .admin-filters {
+    flex-direction: column;
   }
+
+  .field-row {
+    gap: 0.5rem;
+  }
+}
+
+
+
+/* ---------- Game Requests ---------- */
+
+.request-submit,
+.request-history {
+  background: var(--bg);
+  border: 1px solid var(--muted);
+  border-radius: 0.5rem;
+  padding: 1.5rem;
+  margin-top: 1.5rem;
+}
+
+.request-submit h3,
+.request-history h3 {
+  font-family: var(--font-heading);
+  font-size: 1.1rem;
+  margin-top: 0;
+  margin-bottom: 0.75rem;
+}
+
+.request-submit p,
+.request-history p {
+  color: var(--muted);
+  font-size: 0.9rem;
+  line-height: 1.5;
+  margin-bottom: 1.25rem;
+}
+
+/* ---------- Request form fields ---------- */
+
+.request-submit .field {
+  margin-bottom: 1rem;
+}
+
+.request-submit .field label {
+  display: block;
+  margin-bottom: 0.5rem;
+  font-size: 0.9rem;
+}
+
+.request-submit .field input,
+.request-submit .field select,
+.request-submit .field textarea {
+  width: 100%;
+  background: var(--surface);
+  color: var(--text);
+  border: 1px solid var(--muted);
+  border-radius: 4px;
+  padding: 0.85rem 1rem;
+  font: inherit;
+}
+
+.request-submit .field input:focus,
+.request-submit .field select:focus,
+.request-submit .field textarea:focus {
+  outline: 2px solid var(--violet);
+  outline-offset: 1px;
+}
+
+.request-submit .field input::placeholder,
+.request-submit .field textarea::placeholder {
+  color: var(--text);
+  opacity: 0.6;
+}
+
+.request-submit .field textarea {
+  min-height: 110px;
+  resize: vertical;
+}
+
+.request-submit .button {
+  margin-top: 0.5rem;
+  background: var(--violet);
+  border-radius: 4px;
+}
+
+.request-submit .button:hover {
+  background: var(--sky);
+}
+
+/* ---------- Request history ---------- */
+
+#request-status {
+  width: 100%;
+  overflow-x: auto;
+}
+
+/* ---------- Responsive layout ---------- */
+
+@media (max-width: 650px) {
+  .request-submit,
+  .request-history {
+    padding: 1rem;
+  }
+}
+
+.flash {
+  margin-top: 1rem;
+  padding: 0.75rem 1rem;
+  background: var(--bg);
+  border-left: 4px solid var(--sky);
+  border-radius: 4px;
+}
+
+.flash-error {
+  border-left-color: var(--danger);
+}
+
+.request-list {
+  list-style: none;
+  padding: 0;
+}
+
+.request-list li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.75rem 0;
+  border-bottom: 1px solid var(--muted);
+}
+
+.request-list li:last-child {
+  border-bottom: none;
+}
+
+.request-meta {
+  display: block;
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
+.request-badge {
+  flex-shrink: 0;
+  padding: 0.2rem 0.75rem;
+  border: 1px solid currentColor;
+  border-radius: 1rem;
+  font-size: 0.8rem;
+}
+
+.request-pending  { color: var(--accent); }
+.request-approved { color: var(--sky); }
+.request-declined { color: var(--danger); }
+
+.admin-tags {
+  margin-bottom: 1.5rem;
+}
+
+.tag-picker-label {
+  display: block;
+  margin-bottom: 0.5rem;
+  font-size: 0.9rem;
+}
+
+.tag-picker details {
+  margin-bottom: 0.5rem;
+  padding: 0.5rem 1rem;
+  background: var(--surface);
+  border: 1px solid var(--muted);
+  border-radius: 4px;
+}
+
+.tag-picker summary {
+  cursor: pointer;
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.tag-options {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(10rem, 1fr));
+  gap: 0.5rem 1rem;
+  padding-top: 0.75rem;
+  font-size: 0.9rem;
+}
+
+.tag-options label {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  cursor: pointer;
+}
+
+.admin-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9rem;
+}
+
+.admin-table th,
+.admin-table td {
+  padding: 0.6rem 0.75rem;
+  border-bottom: 1px solid var(--muted);
+  text-align: left;
+}
+
+.admin-table th {
+  color: var(--muted);
+  font-size: 0.8rem;
+  font-weight: 500;
+}
+
+.badge-active   { color: var(--sky); }
+.badge-inactive { color: var(--muted); }
+
+.admin-action {
+  padding: 0.3rem 0.75rem;
+  margin-right: 0.5rem;
+  background: none;
+  border: 1px solid var(--muted);
+  border-radius: 4px;
+  color: var(--text);
+  cursor: pointer;
+}
+
+.admin-action:hover {
+  border-color: var(--sky);
+}
+
+.admin-action.danger {
+  border-color: var(--danger);
+  color: var(--danger);
+}
+
+.edit-dialog {
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  width: min(90%, 640px);
+  max-height: calc(100vh - 2rem);
+  overflow-y: auto;
+  color: var(--text);
+}
+
+.edit-dialog::backdrop {
+  background: rgba(0, 0, 0, 0.6);
 }

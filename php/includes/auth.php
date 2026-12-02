@@ -6,6 +6,17 @@
 //   require_login();            // any logged-in user
 //   require_admin($pdo);        // admins only
 
+$https = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off')
+      || ($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '') === 'https';
+
+session_set_cookie_params([
+    'lifetime' => 0,
+    'path'     => '/',
+    'secure'   => $https,   // only sent over HTTPS (so local http still works)
+    'httponly' => true,     // JavaScript can't read the session cookie
+    'samesite' => 'Lax',    // not sent on cross-site POSTs (extra CSRF protection)
+]);
+
 session_start();
 
 function require_login(): void
@@ -46,10 +57,19 @@ function csrf_token(): string
     return $_SESSION['csrf_token'];
 }
 
+function csrf_field(): string
+{
+    return '<input type="hidden" name="csrf_token" value="' . htmlspecialchars(csrf_token()) . '">';
+}
+
+function csrf_valid(): bool
+{
+    return hash_equals(csrf_token(), $_POST['csrf_token'] ?? '');
+}
+
 function require_csrf(): void
 {
-    $sent = $_POST['csrf_token'] ?? '';
-    if (!hash_equals(csrf_token(), $sent)) {
+    if (!csrf_valid()) {
         json_error(403, 'Invalid request token');
     }
 }
@@ -71,4 +91,20 @@ function require_api_post(): void
         json_error(405, 'POST required');
     }
     require_csrf();
+}
+
+// Admin-only JSON endpoints. Pass true if the endpoint changes data (POST).
+function require_api_admin(PDO $pdo, bool $post = false): void
+{
+    if ($post) {
+        require_api_post();
+    } else {
+        require_api_login();
+    }
+
+    $stmt = $pdo->prepare('SELECT is_admin FROM Users WHERE user_id = ?');
+    $stmt->execute([$_SESSION['user_id']]);
+    if (!$stmt->fetchColumn()) {
+        json_error(403, 'Admins only');
+    }
 }
