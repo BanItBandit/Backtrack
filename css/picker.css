@@ -1,0 +1,433 @@
+
+/* =========================================================
+   Picker Page
+   ========================================================= */
+
+
+/* ---------- Page layout ---------- */
+
+.picker-page {
+    width: min(1100px, calc(100% - 3rem));
+    margin: 3rem auto;
+}
+
+.picker-heading {
+    text-align: center;
+    margin-bottom: 2.5rem;
+}
+
+.picker-heading h1 {
+    font-size: 2.25rem;
+    margin-bottom: 0.5rem;
+}
+
+.picker-heading p {
+    color: var(--muted);
+}
+
+
+/* ---------- Filter layout ---------- */
+
+.picker-filters {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.25rem;
+}
+
+.picker-panel {
+    background: var(--surface);
+    border-radius: 8px;
+    padding: 1.5rem;
+    box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.2);
+}
+
+.picker-panel h2,
+.picker-result h2 {
+    font-size: 1.25rem;
+    margin-bottom: 1.25rem;
+}
+
+
+/* ---------- Form fields ---------- */
+
+.picker-field {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    margin-bottom: 1.25rem;
+}
+
+.picker-field label {
+    font-weight: 600;
+    font-size: 0.9rem;
+}
+
+.picker-field select,
+.picker-field input {
+    width: 100%;
+    min-height: 2.75rem;
+    padding: 0.65rem 0.75rem;
+    background: var(--bg);
+    border: 1px solid var(--muted);
+    border-radius: 4px;
+    color: var(--text);
+    font: inherit;
+}
+
+.picker-field select:focus,
+.picker-field input:focus {
+    outline: 2px solid var(--sky);
+    outline-offset: 2px;
+}
+
+.picker-field select[multiple] {
+    min-height: 9rem;
+}
+
+.picker-field option {
+    padding: 0.35rem;
+}
+
+.field-hint {
+    color: var(--muted);
+    font-size: 0.8rem;
+    line-height: 1.5;
+}
+
+
+/* ---------- Checkboxes and radio buttons ---------- */
+
+.checkbox-label,
+.radio-label {
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+    font-size: 0.9rem;
+    cursor: pointer;
+}
+
+.checkbox-label {
+    margin-bottom: 0.85rem;
+}
+
+.radio-label {
+    padding: 0.75rem;
+    background: var(--bg);
+    border-radius: 4px;
+}
+
+.radio-label:hover {
+    background: #343B49;
+}
+
+.checkbox-label input,
+.radio-label input {
+    margin: 0;
+}
+
+.player-options {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.65rem;
+    margin-bottom: 1.5rem;
+}
+
+
+/* ---------- Library status ---------- */
+
+.picker-status-panel {
+    grid-column: 1 / -1;
+}
+
+.status-options {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 1rem;
+    margin-top: 1.25rem;
+}
+
+
+/* ---------- Pick button ---------- */
+
+.picker-action {
+    display: flex;
+    justify-content: center;
+    margin: 2rem 0 3rem;
+}
+
+.pick-button {
+    width: min(100%, 24rem);
+    padding: 1rem 2rem;
+    border: none;
+    border-radius: 4px;
+    background: var(--accent);
+    color: var(--bg);
+    font-weight: 700;
+    font-size: 1.1rem;
+    cursor: pointer;
+    transition: filter 0.15s ease, transform 0.15s ease;
+}
+
+.pick-button:hover {
+    filter: brightness(1.1);
+    transform: translateY(-2px);
+}
+
+
+/* ---------- Result area ---------- */
+
+.picker-result {
+    margin-bottom: 3rem;
+}
+
+.picker-result h2 {
+    text-align: center;
+}
+
+.result-placeholder {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.75rem;
+    min-height: 15rem;
+    padding: 2rem;
+    background: var(--surface);
+    border-radius: 8px;
+    text-align: center;
+}
+
+.placeholder-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 3.5rem;
+    height: 3.5rem;
+    border-radius: 50%;
+    background: var(--bg);
+    color: var(--violet);
+    font-family: var(--font-heading);
+    font-size: 2rem;
+    font-weight: 700;
+}
+
+.result-placeholder h3 {
+    font-family: var(--font-heading);
+    font-size: 1.1rem;
+}
+
+.result-placeholder p {
+    color: var(--muted);
+    font-size: 0.9rem;
+}
+
+
+/* ---------- Responsive layout ---------- */
+
+@media (max-width: 700px) {
+
+    .picker-page {
+        width: calc(100% - 2rem);
+        margin: 2rem auto;
+    }
+
+    .picker-filters {
+        grid-template-columns: 1fr;
+    }
+
+    .picker-status-panel {
+        grid-column: auto;
+    }
+
+    .status-options {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+}
+
+@media (max-width: 400px) {
+
+    .player-options {
+        grid-template-columns: 1fr;
+    }
+
+}
+
+.picker-clear {
+    display: flex;
+    justify-content: flex-end;
+    margin-bottom: 0.75rem;
+}
+
+.picker-clear a {
+    font-size: 0.85rem;
+}
+
+.match-count {
+    color: var(--muted);
+    font-size: 0.85rem;
+    margin-top: auto;
+}
+
+/* ---------- 8. Game dialog ---------- */
+.game-dialog {
+  position: fixed;
+  inset: 0;
+  width: min(90%, 640px);
+  max-height: calc(100vh - 2rem);
+  margin: auto;
+  padding: 1.5rem;
+  overflow-y: auto;
+  background: var(--surface);
+  color: var(--text);
+  border: none;
+  border-radius: 0.5rem;
+}
+
+.game-dialog[open] {
+  display: grid;
+  grid-template-columns: 200px 1fr;
+  gap: 1.5rem;
+}
+
+.game-dialog::backdrop {
+  background: rgba(0, 0, 0, 0.6);
+}
+
+.dialog-cover {
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  object-fit: cover;
+  border-radius: 0.5rem;
+}
+
+.dialog-close {
+  position: absolute;
+  top: 0.5rem;
+  right: 0.75rem;
+  background: none;
+  border: none;
+  color: var(--text);
+  font-size: 1.5rem;
+  cursor: pointer;
+}
+
+.dialog-close:focus { outline: none; }
+
+.dialog-meta {
+  margin: 0.25rem 0 1rem;
+  color: var(--sky);
+  font-size: 0.9rem;
+}
+
+.tag-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 1rem 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tag-list li {
+  padding: 0.25rem 0.75rem;
+  background: var(--bg);
+  border-radius: 1rem;
+  font-size: 0.8rem;
+}
+
+
+/* ---------- 9. Status control ---------- */
+.status-control {
+  position: relative;
+  display: flex;
+  gap: 0.25rem;
+  padding: 0.25rem;
+  background: var(--bg);
+  border-radius: 0.5rem;
+}
+
+.status-control::before {
+  content: '';
+  position: absolute;
+  top: 0.25rem;
+  bottom: 0.25rem;
+  left: 0.25rem;
+  width: calc((100% - 1.25rem) / 4);
+  background: var(--violet);
+  border-radius: 0.4rem;
+  transition: transform 0.25s ease;
+}
+
+.status-control:has(label:nth-child(2) input:checked)::before {
+  transform: translateX(calc(100% + 0.25rem));
+}
+
+.status-control:has(label:nth-child(3) input:checked)::before {
+  transform: translateX(calc(200% + 0.5rem));
+}
+
+.status-control:has(label:nth-child(4) input:checked)::before {
+  transform: translateX(calc(300% + 0.75rem));
+}
+
+.status-control label {
+  flex: 1;
+  position: relative;
+}
+
+.status-control input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.status-control span {
+  position: relative;
+  z-index: 1;
+  display: block;
+  padding: 0.5rem 0.25rem;
+  border-radius: 0.4rem;
+  text-align: center;
+  font-size: 0.85rem;
+  cursor: pointer;
+}
+
+.status-control input:focus-visible + span {
+  outline: 2px solid var(--sky);
+}
+
+
+/* ---------- 10. Remove button ---------- */
+.remove-button {
+  margin-top: 1rem;
+  padding: 0.5rem 1rem;
+  background: none;
+  border: 1px solid var(--danger);
+  border-radius: 0.4rem;
+  color: var(--danger);
+  cursor: pointer;
+}
+
+.remove-button:hover {
+  background: var(--danger);
+  color: var(--text);
+}
+
+
+/* ---------- 11. Responsive ---------- */
+@media (max-width: 600px) {
+  .game-dialog[open] {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .status-control::before {
+    transition: none;
+  }
+
+  .back-to-top-button {
+    transition: none;
+  }
+}
