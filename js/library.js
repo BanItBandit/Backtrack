@@ -1,6 +1,9 @@
 const statusInputs = document.querySelectorAll('.status-control input');
 let changed = false;
+let originalStatus = null;
+let pendingStatus = null;
 const removeButton = document.getElementById('remove-button');
+const saveButton = document.getElementById('save-button');
 const backToTopButton = document.getElementById('back-to-top');
 
 const scrollThreshold = 200;
@@ -17,24 +20,27 @@ backToTopButton.addEventListener('click', () => {
   });
 });
 
-
 dialog.addEventListener('gameloaded', (e) => {
-
   for (const input of statusInputs) {
     input.checked = false;
   }
 
-  // Only Library should pre-select a status
   if (document.querySelector('.library-page')) {
+    originalStatus = e.detail.status;
+    pendingStatus = originalStatus;
+
     for (const input of statusInputs) {
-      input.checked = (input.value === e.detail.status);
+      input.checked = (input.value === originalStatus);
     }
   }
-
 });
 
 for (const input of statusInputs) {
   input.addEventListener('change', async () => {
+    if (saveButton) {
+      pendingStatus = input.value;
+      return;
+    }
 
     let updateEndpoint = 'library-update.php';
 
@@ -57,6 +63,28 @@ for (const input of statusInputs) {
     }
 
     changed = true;
+  });
+}
+
+if (saveButton) {
+  saveButton.addEventListener('click', async () => {
+    if (pendingStatus === originalStatus) {
+      dialog.close();
+      return;
+    }
+
+    const ok = await postAction('library-update.php', {
+      game_id: currentGameId,
+      status: pendingStatus,
+    });
+
+    if (!ok) {
+      alert('Could not save that change.');
+      return;
+    }
+
+    changed = true;
+    dialog.close();
   });
 }
 

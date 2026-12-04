@@ -247,7 +247,7 @@ if (sections.admin) {
   }
 
   async function setRequestStatus(req, status) {
-    const ok = await postAction('admin-request-update.php', {
+    const ok = await postAction('admin-requests-update.php', {
       request_id: req.request_id,
       status: status,
     });

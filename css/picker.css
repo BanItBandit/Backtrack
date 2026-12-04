@@ -8,12 +8,12 @@
 
 .picker-page {
     width: min(1100px, calc(100% - 3rem));
-    margin: 3rem auto;
+    margin: 0rem auto;
 }
 
 .picker-heading {
     text-align: center;
-    margin-bottom: 2.5rem;
+    margin-bottom: 1rem;
 }
 
 .picker-heading h1 {
@@ -31,6 +31,7 @@
 .picker-filters {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-rows: minmax(0, 2fr) minmax(0, 1fr);
     gap: 1.25rem;
 }
 
@@ -41,8 +42,11 @@
     box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.2);
 }
 
-.picker-panel h2,
-.picker-result h2 {
+.game-preferences {
+    grid-row: 1 / 3;
+}
+
+.picker-panel h2 {
     font-size: 1.25rem;
     margin-bottom: 1.25rem;
 }
@@ -136,7 +140,7 @@
 /* ---------- Library status ---------- */
 
 .picker-status-panel {
-    grid-column: 1 / -1;
+    grid-column: 3 / 2;
 }
 
 .status-options {
@@ -171,54 +175,6 @@
 .pick-button:hover {
     filter: brightness(1.1);
     transform: translateY(-2px);
-}
-
-
-/* ---------- Result area ---------- */
-
-.picker-result {
-    margin-bottom: 3rem;
-}
-
-.picker-result h2 {
-    text-align: center;
-}
-
-.result-placeholder {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    gap: 0.75rem;
-    min-height: 15rem;
-    padding: 2rem;
-    background: var(--surface);
-    border-radius: 8px;
-    text-align: center;
-}
-
-.placeholder-icon {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    width: 3.5rem;
-    height: 3.5rem;
-    border-radius: 50%;
-    background: var(--bg);
-    color: var(--violet);
-    font-family: var(--font-heading);
-    font-size: 2rem;
-    font-weight: 700;
-}
-
-.result-placeholder h3 {
-    font-family: var(--font-heading);
-    font-size: 1.1rem;
-}
-
-.result-placeholder p {
-    color: var(--muted);
-    font-size: 0.9rem;
 }
 
 
@@ -263,42 +219,81 @@
     font-size: 0.85rem;
 }
 
-.match-count {
-    color: var(--muted);
-    font-size: 0.85rem;
-    margin-top: auto;
-}
-
 /* ---------- 8. Game dialog ---------- */
 .game-dialog {
-  position: fixed;
-  inset: 0;
-  width: min(90%, 640px);
-  max-height: calc(100vh - 2rem);
-  margin: auto;
-  padding: 1.5rem;
-  overflow-y: auto;
-  background: var(--surface);
-  color: var(--text);
-  border: none;
-  border-radius: 0.5rem;
+    position: fixed;
+    inset: 0;
+    width: 640px;
+    height: 700px;
+    /* max-width: calc(100% - 2rem);
+    max-height: calc(100vh - 2rem); */
+    box-sizing: border-box;
+    margin: auto;
+    padding: 1.5rem;
+    overflow-y: auto;
+    background: var(--surface);
+    color: var(--text);
+    border: none;
+    border-radius: 0.5rem;
+}
+
+.dialog-body {
+    min-height: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 0.75rem;
 }
 
 .game-dialog[open] {
-  display: grid;
-  grid-template-columns: 200px 1fr;
-  gap: 1.5rem;
+    display: block;
+}
+
+.dialog-body {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 0.75rem;
+}
+
+.dialog-body h2 {
+    margin: 0 0 0.5rem;
+}
+
+.dialog-body h3 {
+    margin: 0;
+}
+
+.dialog-cover {
+    width: 200px;
+    height: 200px;
+    max-width: 100%;
+    object-fit: contain;
+    border-radius: 0.5rem;
+    display: block;
+}
+
+.dialog-body p {
+    max-width: 100%;
+}
+
+.dialog-actions {
+    width: 100%;
+}
+
+.dialog-confetti {
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  width: 100vw;
+  height: 100vh;
+  pointer-events: none;
 }
 
 .game-dialog::backdrop {
   background: rgba(0, 0, 0, 0.6);
-}
-
-.dialog-cover {
-  width: 100%;
-  aspect-ratio: 1 / 1;
-  object-fit: cover;
-  border-radius: 0.5rem;
 }
 
 .dialog-close {
@@ -320,11 +315,58 @@
   font-size: 0.9rem;
 }
 
+.dialog-actions {
+  display: grid;
+  gap: 0.75rem;
+  margin-top: auto;
+  padding-top: 1.5rem;
+}
+
+.dialog-actions .button {
+  display: block;
+  width: 100%;
+  padding: 1.25rem 2rem;
+  background: var(--violet);
+  color: var(--text);
+  border: none;
+  border-radius: 4px;
+  font: inherit;
+  text-align: center;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.tag-picker-label {
+    display: block;
+    margin-top: 1rem;
+    margin-bottom: 0rem;
+    font-weight: 600;
+}
+
+.dialog-actions #roll-again {
+  display: block;
+  width: 100%;
+  padding: 1.25rem 2rem;
+  background: var(--accent);
+  color: var(--text);
+  border: none;
+  border-radius: 4px;
+  font: inherit;
+  text-align: center;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.dialog-actions .button:hover,
+.dialog-actions #roll-again:hover {
+  background: var(--sky);
+}
+
 .tag-list {
   display: flex;
   flex-wrap: wrap;
   gap: 0.5rem;
-  margin: 1rem 0;
+  margin: 0;
   padding: 0;
   list-style: none;
 }
@@ -335,7 +377,6 @@
   border-radius: 1rem;
   font-size: 0.8rem;
 }
-
 
 /* ---------- 9. Status control ---------- */
 .status-control {
@@ -397,25 +438,7 @@
   outline: 2px solid var(--sky);
 }
 
-
-/* ---------- 10. Remove button ---------- */
-.remove-button {
-  margin-top: 1rem;
-  padding: 0.5rem 1rem;
-  background: none;
-  border: 1px solid var(--danger);
-  border-radius: 0.4rem;
-  color: var(--danger);
-  cursor: pointer;
-}
-
-.remove-button:hover {
-  background: var(--danger);
-  color: var(--text);
-}
-
-
-/* ---------- 11. Responsive ---------- */
+/* ---------- Responsive dialog ---------- */
 @media (max-width: 600px) {
   .game-dialog[open] {
     grid-template-columns: 1fr;
@@ -424,10 +447,6 @@
 
 @media (prefers-reduced-motion: reduce) {
   .status-control::before {
-    transition: none;
-  }
-
-  .back-to-top-button {
     transition: none;
   }
 }

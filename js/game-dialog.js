@@ -53,8 +53,31 @@ document.addEventListener('click', (e) => {
     dialog.close();
     return;
   }
+
   const card = e.target.closest('[data-game-id]');
-  if (card) {
+
+  // Ignore the dialog itself and anything inside it.
+  if (card && !dialog.contains(card)) {
     openGame(card.dataset.gameId);
   }
 });
+
+const params = new URLSearchParams(window.location.search);
+const requestedGameId = params.get('open_game');
+
+if (requestedGameId && /^\d+$/.test(requestedGameId)) {
+  openGame(requestedGameId);
+
+  // Remove the parameter so refreshing doesn't reopen the dialog.
+  params.delete('open_game');
+
+  const query = params.toString();
+  const newUrl = window.location.pathname +
+    (query ? '?' + query : '') +
+    window.location.hash;
+
+  window.history.replaceState(null, '', newUrl);
+
+} else if (dialog.dataset.gameId) {
+  openGame(dialog.dataset.gameId);
+}

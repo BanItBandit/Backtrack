@@ -458,6 +458,21 @@
   color: var(--text);
 }
 
+.save-button {
+  margin-top: 1rem;
+  padding: 0.5rem 1rem;
+  background: none;
+  border: 1px solid var(--sky);
+  border-radius: 0.4rem;
+  color: var(--sky);
+  cursor: pointer;
+}
+
+.save-button:hover {
+  background: var(--sky);
+  color: var(--text);
+}
+
 
 /* ---------- 11. Responsive ---------- */
 @media (max-width: 600px) {

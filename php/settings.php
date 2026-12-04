@@ -27,7 +27,7 @@ $tagsByCategory = !empty($user['is_admin']) ? load_tags_by_category($pdo) : [];
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Settings - Backtrack</title>
-
+  <link rel="icon" type="image/png" href="../images/flavicon.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500&family=Oxanium:wght@500&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
@@ -66,48 +66,52 @@ $tagsByCategory = !empty($user['is_admin']) ? load_tags_by_category($pdo) : [];
 
         <section class="settings-content" id="security">
           <h2>Security Settings</h2>
-          <button class="button logout" id="logout-button" onclick="window.location.href='logout.php'">
-          Logout
-          </button>
-          <p>Change Password:</p>
-          <form method="post" action="update-password.php">
-            <?= csrf_field() ?>
-            <div class="field">
-              <input type="password" name="current_password" placeholder="Current Password" required>
-            </div>
-            <div class="field">
-              <input type="password" name="new_password" placeholder="New Password" required>
-            </div>
-            <div class="field">
-              <input type="password" name="confirm_password" placeholder="Confirm New Password" required>
-            </div>
-            <button type="submit" class="button save-password">Update Password</button>
-          </form>
+          <div class="account-settings">
+            <button class="button logout" id="logout-button" onclick="window.location.href='logout.php'">
+            Logout
+            </button>
+            <form method="post" action="update-password.php">
+              <?= csrf_field() ?>
+              <div class="field">
+                <label for="current_password">Current Password: </label>
+                <input type="password" name="current_password" placeholder="Current Password" required>
+              </div>
+              <div class="field">
+                <input type="password" name="new_password" placeholder="New Password" required>
+              </div>
+              <div class="field">
+                <input type="password" name="confirm_password" placeholder="Confirm New Password" required>
+              </div>
+              <button type="submit" class="button save-password">Update Password</button>
+            </form>
+          </div>
         </section>
         <section class="settings-content" id="account">
           <h2>Account Settings</h2>
-          <form>
-            <label for="username">Username: </label>
-            <div class="field">
-              <input type="text" class="username-disabled" value="<?= htmlspecialchars($user['username']) ?>" disabled>
-            </div>
-          </form>
-          <form action="update-account.php" method="POST">
-            <?= csrf_field() ?>
-            <div class="field">
-              <label for="email">Email Address: </label>
-              <input type="email" id="email" name="email" value="<?= htmlspecialchars($user['email']) ?>">
-            </div>
-            <div class="field">
-              <label for="display_name">Display Name: </label>
-              <input type="text" id="display_name" name="display_name" value="<?= htmlspecialchars($user['display_name'] ?? '') ?>">
-            </div>
-            <button type="submit" class="button save-account">Save Account Changes</button>
-          </form>
-          <h3>Danger Zone:</h3>
-          <button class="button delete-button" id="delete-account-button-safe">
-          Delete Account
-          </button>
+          <div class="account-settings">
+            <form>
+              <div class="field">
+                <label for="username">Username: </label>
+                <input type="text" id="username" class="username-disabled" value="<?= htmlspecialchars($user['username']) ?>" disabled>
+              </div>
+            </form>
+            <form action="update-account.php" method="POST">
+              <?= csrf_field() ?>
+              <div class="field">
+                <label for="email">Email Address: </label>
+                <input type="email" id="email" name="email" value="<?= htmlspecialchars($user['email']) ?>">
+              </div>
+              <div class="field">
+                <label for="display_name class="tag-picker-label">Display Name: </label>
+                <input type="text" id="display_name" name="display_name" value="<?= htmlspecialchars($user['display_name'] ?? '') ?>">
+              </div>
+              <button type="submit" class="button save-account">Save Account Changes</button>
+            </form>
+            <h3>Danger Zone:</h3>
+            <button class="button delete-button" id="delete-account-button-safe">
+            Delete Account
+            </button>
+          </div>
         </section>
         <section class="settings-content" id="requests">
           <h2>Game Requests</h2>
@@ -268,7 +272,7 @@ $tagsByCategory = !empty($user['is_admin']) ? load_tags_by_category($pdo) : [];
 
                 <?php require __DIR__ . '/includes/admin-tag-picker.php'; ?>
 
-                <button type="submit" class="button">Add Game</button>
+                <button type="submit" class="button add-button">Add Game</button>
               </form>
             </div>
 
@@ -326,7 +330,7 @@ $tagsByCategory = !empty($user['is_admin']) ? load_tags_by_category($pdo) : [];
                   </select>
                 </div>
 
-                <button type="submit" class="button">Add Tag</button>
+                <button type="submit" class="button add-button">Add Tag</button>
               </form>
             </div>
 
@@ -405,14 +409,15 @@ $tagsByCategory = !empty($user['is_admin']) ? load_tags_by_category($pdo) : [];
 
       </section>
 
-      <dialog class="delete-confirm" id="delete-confirm">
+      <dialog class="delete-confirm" id="delete-confirm" closedby="any">
         <h2>Confirm Account Deletion</h2>
         <p>This permanently deletes your account, library, wishlist, and requests. Enter your password to confirm. This action cannot be undone.</p>
 
         <form method="post" action="delete-account.php">
           <?= csrf_field() ?>
           <div class="field">
-            <input type="password" name="password" placeholder="Enter your password to confirm"
+            <label for="password">Password:</label>
+            <input type="password" id="password" name="password" placeholder="Enter your password to confirm"
                   autocomplete="current-password" required>
           </div>
           <button type="submit" class="button delete-button">Yes, Delete Account</button>

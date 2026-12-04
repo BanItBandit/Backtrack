@@ -19,6 +19,14 @@ $selectedTags = array_values(array_unique(array_filter(
 $selectedPlatform = (int) ($_GET['platform_id'] ?? 0);
 $playerMode = $_GET['player_mode'] ?? 'any';
 $playerCount = filter_var($_GET['player_count'] ?? '', FILTER_VALIDATE_INT);
+$requestedPreviousGameId = $_GET['exclude_game_id'] ?? '';
+$previousGameId = is_scalar($requestedPreviousGameId)
+    ? filter_var($requestedPreviousGameId, FILTER_VALIDATE_INT)
+    : false;
+
+if ($previousGameId === false || $previousGameId < 1) {
+    $previousGameId = null;
+}
 
 $allowedModes = ['any', 'single', 'local', 'online'];
 
@@ -36,12 +44,14 @@ $allowedStatuses = ['Backlog', 'Playing', 'On Hold', 'Completed'];
 
 $submitted = isset($_GET['pick']);
 
-$selectedStatuses = $submitted
+$requestedStatuses = $_GET['statuses'] ?? null;
+
+$selectedStatuses = is_array($requestedStatuses)
     ? array_values(array_intersect(
         $allowedStatuses,
-        $_GET['statuses'] ?? []
+        $requestedStatuses
     ))
-    : ['Backlog', 'Playing', 'On Hold'];
+    : ($submitted ? [] : ['Backlog', 'Playing', 'On Hold']);
 
 
 // Load available tags.
@@ -74,9 +84,7 @@ $platforms = $platformStmt->fetchAll();
 
 
 $game = null;
-$gameTags = [];
 $errorMessage = null;
-$matchCount = 0;
 
 
 // Run the picker when the form is submitted.
@@ -216,16 +224,13 @@ if ($submitted) {
         }
 
 
-        // Count all games matching the filters.
-        $countSql = "SELECT COUNT(*) FROM ($sql) AS matching_games";
-
-        $countStmt = $pdo->prepare($countSql);
-        $countStmt->execute($params);
-
-        $matchCount = (int) $countStmt->fetchColumn();
-
-        // Pick one random matching game.
-        $sql .= ' ORDER BY RAND() LIMIT 1';
+        // Prefer a different game on rerolls, but allow the same game if it's the only match.
+        if ($previousGameId !== null) {
+            $sql .= ' ORDER BY (g.game_id = ?) ASC, RAND() LIMIT 1';
+            $params[] = $previousGameId;
+        } else {
+            $sql .= ' ORDER BY RAND() LIMIT 1';
+        }
 
         $stmt = $pdo->prepare($sql);
         $stmt->execute($params);
@@ -235,19 +240,6 @@ if ($submitted) {
 
         if (!$game) {
             $errorMessage = 'No games in your library matched those filters. Try changing your selections.';
-        } else {
-
-            // Load the selected game's tags.
-            $gameTagStmt = $pdo->prepare(
-                'SELECT t.tag_name
-                 FROM GameTagAssignments gta
-                 JOIN Tags t ON t.tag_id = gta.tag_id
-                 WHERE gta.game_id = ?
-                 ORDER BY t.tag_name'
-            );
-
-            $gameTagStmt->execute([$game['game_id']]);
-            $gameTags = $gameTagStmt->fetchAll(PDO::FETCH_COLUMN);
         }
     }
 }
@@ -260,6 +252,7 @@ if ($submitted) {
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
     <title>Pick For Me - Backtrack</title>
+    <link rel="icon" type="image/png" href="../images/flavicon.png">
 
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Oxanium:wght@500&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
 
@@ -300,7 +293,10 @@ if ($submitted) {
     </div>
 
 
-    <form class="picker-form" method="GET">
+    <form id="picker-form" class="picker-form" method="GET">
+      <?php if ($game): ?>
+        <input type="hidden" name="exclude_game_id" value="<?= (int) $game['game_id'] ?>">
+      <?php endif; ?>
       <div class="picker-clear">
           <a href="picker.php">Clear Filters</a>
       </div>
@@ -308,7 +304,7 @@ if ($submitted) {
         <div class="picker-filters">
 
             <!-- Game preferences -->
-            <section class="picker-panel">
+            <section class="picker-panel game-preferences">
 
                 <h2>Game Preferences</h2>
 
@@ -482,97 +478,11 @@ if ($submitted) {
 
     </form>
 
+    <?php if ($errorMessage): ?>
+        <p class="field-hint" role="alert"><?= htmlspecialchars($errorMessage) ?></p>
+    <?php endif; ?>
 
-    <!-- Results -->
-    <section class="picker-result">
-
-        <h2>Your Pick</h2>
-
-        <?php if ($errorMessage): ?>
-
-            <div class="result-placeholder">
-                <h3>No Game Found</h3>
-                <p><?= htmlspecialchars($errorMessage) ?></p>
-            </div>
-
-        <?php elseif ($game): ?>
-
-            <div class="picker-result-card">
-
-                <?php if (!empty($game['cover_image'])): ?>
-
-                    <img
-                        src="../images/covers/<?= rawurlencode(basename($game['cover_image'])) ?>"
-                        alt="<?= htmlspecialchars($game['game_name']) ?> cover"
-                        class="result-cover"
-                    >
-
-                <?php else: ?>
-
-                    <div class="result-cover result-cover-placeholder">
-                        No Cover
-                    </div>
-
-                <?php endif; ?>
-
-
-                <div class="result-details">
-
-                    <h3>
-                        <a href="#" data-game-id="<?= (int) $game['game_id'] ?>">
-                            <?= htmlspecialchars($game['game_name']) ?>
-                        </a>
-                    </h3>
-
-                    <p><?= htmlspecialchars($game['platform_name']) ?></p>
-
-                    <span class="result-status">
-                        <?= htmlspecialchars($game['status']) ?>
-                    </span>
-
-                    <?php if (!empty($gameTags)): ?>
-
-                        <div class="result-tags">
-
-                            <?php foreach ($gameTags as $tag): ?>
-
-                                <span><?= htmlspecialchars($tag) ?></span>
-
-                            <?php endforeach; ?>
-
-                        </div>
-
-                    <?php endif; ?>
-
-                    <?php if (!empty($game['game_description'])): ?>
-
-                        <p class="result-description">
-                            <?= htmlspecialchars($game['game_description']) ?>
-                        </p>
-
-                    <?php endif; ?>
-
-                </div>
-
-                <p class="match-count">
-                    <?= $matchCount ?> games matched your filters.
-                </p>
-
-            </div>
-
-        <?php else: ?>
-
-            <div class="result-placeholder">
-                <div class="placeholder-icon">?</div>
-                <h3>Ready to find something to play?</h3>
-                <p>Your randomly selected game will appear here.</p>
-            </div>
-
-        <?php endif; ?>
-
-    </section>
-
-    <dialog id="game-dialog" class="game-dialog">
+    <!-- <dialog id="game-dialog" class="game-dialog" data-game-id="<?= $game ? (int) $game['game_id'] : '' ?>">
       <button type="button" class="dialog-close" aria-label="Close">&times;</button>
       <img id="dialog-cover" class="dialog-cover" src="" alt="">
       <div class="dialog-body">
@@ -580,18 +490,56 @@ if ($submitted) {
         <p id="dialog-platform" class="dialog-meta"></p>
         <p id="dialog-description"></p>
         <ul id="dialog-tags" class="tag-list"></ul>
-        <!-- <div class="status-control" role="radiogroup" aria-label="Play status">
-            <label><input type="radio" name="status" value="Backlog"><span>Backlog</span></label>
-            <label><input type="radio" name="status" value="Playing"><span>Playing</span></label>
-            <label><input type="radio" name="status" value="On Hold"><span>On Hold</span></label>
-            <label><input type="radio" name="status" value="Completed"><span>Completed</span></label>
-        </div> -->
-        <!-- <button type="button" id="remove-button" class="remove-button">Remove from library</button> -->
       </div>
+      <canvas id="dialog-confetti" class="dialog-confetti" aria-hidden="true"></canvas>
+    </dialog> -->
+
+    <dialog id="game-dialog" class="game-dialog" closedby="any"
+    data-game-id="<?= $game ? (int) $game['game_id'] : '' ?>">
+        <button type="button" class="dialog-close"
+            aria-label="Close">&times;</button>
+        <div class="dialog-body">
+            <h2>Oh wow! You got:</h2>
+            <img id="dialog-cover" class="dialog-cover" src="" alt="">
+            <h3 id="dialog-title"></h3>
+            <p id="dialog-platform" class="dialog-meta"></p>
+            <p id="dialog-description"></p>
+            <label for="dialog-tags" class="tag-picker-label">Tags:</label>
+            <ul id="dialog-tags" class="tag-list"></ul>
+            <div class="dialog-actions">
+                <a id="dialog-library-link"
+                href="library.php?open_game=<?= (int) $game['game_id'] ?>"
+                class="button view-library-button">
+                    View in My Library
+                </a>
+                <button type="submit" form="picker-form" name="pick" value="1" id="roll-again">
+                    Roll Again
+                </button>
+            </div>
+        </div>
+        <canvas id="dialog-confetti"
+            class="dialog-confetti" aria-hidden="true"></canvas>
     </dialog>
 
 </main>
+<script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+<script>
+  const dialogConfetti = confetti.create(
+    document.getElementById('dialog-confetti'),
+    { resize: true }
+  );
 
+  document.getElementById('game-dialog').addEventListener('gameloaded', () => {
+    const url = new URL(window.location.href);
+    url.searchParams.delete('pick');
+    url.searchParams.delete('exclude_game_id');
+    window.history.replaceState(null, '', url.pathname + url.search + url.hash);
+
+    requestAnimationFrame(() => {
+      dialogConfetti({ particleCount: 100, spread: 70, origin: { y: 0.6 } });
+    });
+  });
+</script>
 <script src="../js/game-dialog.js"></script>
 </body>
 </html>
