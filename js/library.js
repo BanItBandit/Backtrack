@@ -25,7 +25,7 @@ dialog.addEventListener('gameloaded', (e) => {
     input.checked = false;
   }
 
-  if (document.querySelector('.library-page')) {
+  if (document.querySelector('.library-page') || document.querySelector('.wishlist-page')) {
     originalStatus = e.detail.status;
     pendingStatus = originalStatus;
 
@@ -73,7 +73,10 @@ if (saveButton) {
       return;
     }
 
-    const ok = await postAction('library-update.php', {
+    const updateEndpoint = document.querySelector('.wishlist-page')
+      ? 'wishlist-update.php'
+      : 'library-update.php';
+    const ok = await postAction(updateEndpoint, {
       game_id: currentGameId,
       status: pendingStatus,
     });

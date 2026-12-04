@@ -433,7 +433,6 @@
   color: var(--text);
 }
 
-
 /* ---------- 11. Responsive ---------- */
 @media (max-width: 600px) {
   .game-dialog[open] {

@@ -1,6 +1,9 @@
 const statusInputs = document.querySelectorAll('.status-control input');
 let changed = false;
+let originalStatus = null;
+let pendingStatus = null;
 const removeButton = document.getElementById('remove-button');
+const saveButton = document.getElementById('save-button');
 const backToTopButton = document.getElementById('back-to-top');
 
 const scrollThreshold = 200;
@@ -17,54 +20,45 @@ backToTopButton.addEventListener('click', () => {
   });
 });
 
-// When a game loads, tick the radio that matches its status.
-// dialog.addEventListener('gameloaded', (e) => {
-//   for (const input of statusInputs) {
-//     input.checked = (input.value === e.detail.status);
-//   }
-// });
-
 dialog.addEventListener('gameloaded', (e) => {
+  originalStatus = e.detail.status;
+  pendingStatus = originalStatus;
 
   for (const input of statusInputs) {
-    input.checked = false;
+    input.checked = input.value === originalStatus;
   }
-
-  // Only Library should pre-select a status
-  if (document.querySelector('.library-page')) {
-    for (const input of statusInputs) {
-      input.checked = (input.value === e.detail.status);
-    }
-  }
-
 });
 
 for (const input of statusInputs) {
-  input.addEventListener('change', async () => {
-
-    let updateEndpoint = 'library-update.php';
-
-    if (document.querySelector('.wishlist-page')) {
-      updateEndpoint = 'wishlist-update.php';
-    }
-
-    if (document.querySelector('.browse-page')) {
-      updateEndpoint = 'browse-update.php';
-    }
-
-    const ok = await postAction(updateEndpoint, {
-      game_id: currentGameId,
-      status: input.value,
-    });
-
-    if (!ok) {
-      alert('Could not save that change.');
-      return;
-    }
-
-    changed = true;
+  input.addEventListener('change', () => {
+    pendingStatus = input.value;
   });
 }
+
+saveButton.addEventListener('click', async () => {
+  if (pendingStatus === originalStatus) {
+    dialog.close();
+    return;
+  }
+
+  if (!pendingStatus) {
+    alert('Choose a status before saving.');
+    return;
+  }
+
+  const ok = await postAction('browse-update.php', {
+    game_id: currentGameId,
+    status: pendingStatus,
+  });
+
+  if (!ok) {
+    alert('Could not save that change.');
+    return;
+  }
+
+  changed = true;
+  dialog.close();
+});
 
 // When the card closes, refresh the page so the grid, strip, and stats match.
 dialog.addEventListener('close', () => {

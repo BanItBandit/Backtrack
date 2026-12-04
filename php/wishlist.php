@@ -214,7 +214,7 @@ $pie = $total > 0
 
 <!-- games layout begin -->
 
-<dialog id="game-dialog" class="game-dialog">
+<dialog id="game-dialog" class="game-dialog" closedby="any">
   <button type="button" class="dialog-close" aria-label="Close">&times;</button>
   <img id="dialog-cover" class="dialog-cover" src="" alt="">
   <div class="dialog-body">
@@ -229,8 +229,7 @@ $pie = $total > 0
         <label><input type="radio" name="status" value="Completed"><span>Completed</span></label>
     </div>
     <button type="button" id="remove-button" class="remove-button">Remove from wishlist</button>
-
-    
+    <button type="button" id="save-button" class="save-button">Save Changes</button>
   </div>
 </dialog>
 

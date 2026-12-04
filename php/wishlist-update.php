@@ -33,7 +33,8 @@ try {
     $stmt = $pdo->prepare(
         'INSERT INTO UserLibraryEntries
         (user_id, game_id, status)
-        VALUES (?, ?, ?)'
+        VALUES (?, ?, ?)
+        ON DUPLICATE KEY UPDATE status = VALUES(status)'
     );
 
     $stmt->execute([
