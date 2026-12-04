@@ -226,7 +226,7 @@ $pie = $total > 0
                 <section class="game-grid">
                     <?php if (!$games): ?>
                         <?php if ($total === 0): ?>
-                            <p>Your library is empty. <a href="catalog.php">Browse the catalog</a> to add games.</p>
+                            <p>Your library is empty. <a href="browse.php">Browse the catalog</a> to add games.</p>
                         <?php else: ?>
                             <p>No games match.</p>
                         <?php endif; ?>
