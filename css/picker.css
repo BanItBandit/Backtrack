@@ -237,6 +237,16 @@
     border-radius: 0.5rem;
 }
 
+.no-games-dialog {
+    width: min(32rem, calc(100% - 2rem));
+    height: 330px;
+    max-height: calc(100vh - 2rem);
+}
+
+.no-games-dialog .dialog-body {
+    min-height: 0;
+}
+
 .dialog-body {
     min-height: 100%;
     display: flex;
@@ -334,6 +344,14 @@
   text-align: center;
   text-decoration: none;
   cursor: pointer;
+}
+
+.dialog-actions form {
+  margin: 0;
+}
+
+.dialog-actions form .button {
+  background: var(--bg);
 }
 
 .tag-picker-label {

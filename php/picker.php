@@ -85,6 +85,7 @@ $platforms = $platformStmt->fetchAll();
 
 $game = null;
 $errorMessage = null;
+$noGamesFound = false;
 
 
 // Run the picker when the form is submitted.
@@ -239,7 +240,7 @@ if ($submitted) {
 
 
         if (!$game) {
-            $errorMessage = 'No games in your library matched those filters. Try changing your selections.';
+            $noGamesFound = true;
         }
     }
 }
@@ -482,18 +483,6 @@ if ($submitted) {
         <p class="field-hint" role="alert"><?= htmlspecialchars($errorMessage) ?></p>
     <?php endif; ?>
 
-    <!-- <dialog id="game-dialog" class="game-dialog" data-game-id="<?= $game ? (int) $game['game_id'] : '' ?>">
-      <button type="button" class="dialog-close" aria-label="Close">&times;</button>
-      <img id="dialog-cover" class="dialog-cover" src="" alt="">
-      <div class="dialog-body">
-        <h2 id="dialog-title"></h2>
-        <p id="dialog-platform" class="dialog-meta"></p>
-        <p id="dialog-description"></p>
-        <ul id="dialog-tags" class="tag-list"></ul>
-      </div>
-      <canvas id="dialog-confetti" class="dialog-confetti" aria-hidden="true"></canvas>
-    </dialog> -->
-
     <dialog id="game-dialog" class="game-dialog" closedby="any"
     data-game-id="<?= $game ? (int) $game['game_id'] : '' ?>">
         <button type="button" class="dialog-close"
@@ -507,11 +496,13 @@ if ($submitted) {
             <label for="dialog-tags" class="tag-picker-label">Tags:</label>
             <ul id="dialog-tags" class="tag-list"></ul>
             <div class="dialog-actions">
+                <?php if ($game): ?>
                 <a id="dialog-library-link"
                 href="library.php?open_game=<?= (int) $game['game_id'] ?>"
                 class="button view-library-button">
                     View in My Library
                 </a>
+                <?php endif; ?>
                 <button type="submit" form="picker-form" name="pick" value="1" id="roll-again">
                     Roll Again
                 </button>
@@ -520,6 +511,24 @@ if ($submitted) {
         <canvas id="dialog-confetti"
             class="dialog-confetti" aria-hidden="true"></canvas>
     </dialog>
+
+    <?php if ($noGamesFound): ?>
+    <dialog id="no-games-dialog" closedby="any" class="game-dialog no-games-dialog"
+        aria-labelledby="no-games-title" aria-describedby="no-games-message">
+        <div class="dialog-body">
+            <h2 id="no-games-title">Sorry, no games found</h2>
+            <p id="no-games-message">
+                No games in your library match those filters. Add some games or change your filters, then try again.
+            </p>
+            <div class="dialog-actions">
+                <a class="button" href="browse.php">Browse Games</a>
+                <form method="dialog">
+                    <button type="submit" class="button">Change filters</button>
+                </form>
+            </div>
+        </div>
+    </dialog>
+    <?php endif; ?>
 
 </main>
 <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
@@ -539,7 +548,13 @@ if ($submitted) {
       dialogConfetti({ particleCount: 100, spread: 70, origin: { y: 0.6 } });
     });
   });
+
 </script>
+<?php if ($noGamesFound): ?>
+<script>
+  document.getElementById('no-games-dialog').showModal();
+</script>
+<?php endif; ?>
 <script src="../js/game-dialog.js"></script>
 </body>
 </html>
