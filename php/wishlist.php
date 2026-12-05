@@ -52,6 +52,8 @@ $params = array_merge(
     $filterParams
 );
 
+$sql .= ' ORDER BY ' . $sortOptions[$sort] . ' ' . strtoupper($dir) . ', g.game_name';
+
 $stmt = $pdo->prepare($sql);
 $stmt->execute($params);
 

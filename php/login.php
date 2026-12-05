@@ -65,7 +65,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
           <button type="submit" class="button login-button">Login</button>
         </form>
 
-        <p class="forgot-password"><a href="forgot-password.html">Forgot Password</a></p><br>
+        <br>
 
         <p class="divider">or</p>
 

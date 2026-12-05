@@ -41,7 +41,7 @@ $stmt = $pdo->prepare($sql);
 $stmt->execute($params);
 $games = $stmt->fetchAll();
 
-// Your markup uses these names, so keep them pointing at the same values.
+
 $q            = $f['search'];
 $selPlatforms = $f['platforms'];
 $selTags      = $f['tags'];

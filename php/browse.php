@@ -9,8 +9,7 @@ $f = read_game_filters($_GET);
 
 $sortOptions = [
     'title'    => 'g.game_name',
-    'platform' => 'p.platform_name',
-    'added'    => 'w.added_at',
+    'platform' => 'p.platform_name'
 ];
 
 [$sort, $dir] = read_sort($_GET, $sortOptions, 'title');
@@ -48,6 +47,8 @@ $params = array_merge(
     $params,
     $filterParams
 );
+
+$sql .= ' ORDER BY ' . $sortOptions[$sort] . ' ' . strtoupper($dir) . ', g.game_name';
 
 $stmt = $pdo->prepare($sql);
 $stmt->execute($params);
@@ -180,7 +181,6 @@ $pie = $total > 0
                     <select class="sort-dropdown" name="sort">
                         <option value="title"    <?= $sort === 'title'    ? 'selected' : '' ?>>Alphabetical</option>
                         <option value="platform" <?= $sort === 'platform' ? 'selected' : '' ?>>Platform</option>
-                        <option value="added"    <?= $sort === 'added'    ? 'selected' : '' ?>>Date Added</option>
                     </select>
 
                     <input type="hidden" name="dir" id="sort-dir" value="<?= $dir ?>">
