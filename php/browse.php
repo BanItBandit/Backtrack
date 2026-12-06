@@ -35,7 +35,7 @@ $sql = 'SELECT
             p.platform_name
         FROM Games g
         JOIN Platforms p ON p.platform_id = g.platform_id
-        WHERE 1=1';
+        WHERE g.is_active = TRUE';
 
 $params = [];
 

@@ -217,7 +217,7 @@ $tagsByCategory = !empty($user['is_admin']) ? load_tags_by_category($pdo) : [];
               <form method="post" action="add-game.php" enctype="multipart/form-data">
                 <?= csrf_field() ?>
                 <div class="field">
-                  <label for="game_name">Game Name:</label>
+                  <label for="game_name">Game Name: <small>(Required)</small></label>
                   <input type="text" id="game_name" name="game_name"
                         maxlength="150" required>
                 </div>
@@ -241,16 +241,15 @@ $tagsByCategory = !empty($user['is_admin']) ? load_tags_by_category($pdo) : [];
                 </div>
 
                 <div class="field">
-                  <label for="cover_image">Cover Image:</label>
+                  <label for="cover_image">Cover Image: <small>(Required) Must be exactly 400×400 pixels.
+                        JPEG, PNG, or WebP, up to 2 MB.</small></label>
                   <input type="file" id="cover_image" name="cover_image"
-                        accept="image/jpeg,image/png,image/webp">
-                  <small>Optional. Must be square. 400×400 pixels is the standard size.
-                        JPEG, PNG, or WebP, up to 2 MB.</small>
+                        accept="image/jpeg,image/png,image/webp" required>
+                  
                 </div>
 
                 <div class="field">
-                  <small>Leave both blank if the game doesn't support this mode.</small>
-                  <label>Local Players:</label>
+                  <label>Local Players: <small>Leave both blank if the game doesn't support this mode.</small></label>
                   <div class="field-row">
                     <input type="number" name="number_players_local_min"
                           min="0" max="255" placeholder="Minimum">
@@ -260,8 +259,7 @@ $tagsByCategory = !empty($user['is_admin']) ? load_tags_by_category($pdo) : [];
                 </div>
 
                 <div class="field">
-                  <small>Leave both blank if the game doesn't support this mode.</small>
-                  <label>Online Players:</label>
+                  <label>Online Players: <small>Leave both blank if the game doesn't support this mode.</small></label>
                   <div class="field-row">
                     <input type="number" name="number_players_online_min"
                           min="0" max="255" placeholder="Minimum">

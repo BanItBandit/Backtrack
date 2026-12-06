@@ -73,10 +73,14 @@ $tagIds = array_values(array_unique(array_map('intval', (array) ($_POST['tag_ids
 $valid  = $pdo->query('SELECT tag_id FROM Tags')->fetchAll(PDO::FETCH_COLUMN);
 $tagIds = array_values(array_intersect($tagIds, $valid));
 
-// ---- cover image (optional) ----
+// ---- cover image ----
 $upload = $_FILES['cover_image'] ?? null;
 $hasUpload = $upload !== null && $upload['error'] !== UPLOAD_ERR_NO_FILE;
 $ext = null;
+
+if ($error === null && !$hasUpload) {
+    $error = 'Please choose a cover image.';
+}
 
 if ($error === null && $hasUpload) {
     $allowed = [IMAGETYPE_JPEG => 'jpeg', IMAGETYPE_PNG => 'png', IMAGETYPE_WEBP => 'webp'];
@@ -89,10 +93,8 @@ if ($error === null && $hasUpload) {
         $info = @getimagesize($upload['tmp_name']);   // [width, height, type, ...] or false
         if ($info === false || !isset($allowed[$info[2]])) {
             $error = 'Cover must be a JPEG, PNG, or WebP image.';
-        } elseif ($info[0] !== $info[1]) {
-            $error = 'Cover image must be square (same width and height).';
-        } elseif ($info[0] < 200) {
-            $error = 'Cover image must be at least 200×200 pixels.';
+        } elseif ($info[0] !== 400 || $info[1] !== 400) {
+            $error = 'Cover image must be exactly 400×400 pixels.';
         } else {
             $ext = $allowed[$info[2]];
         }
