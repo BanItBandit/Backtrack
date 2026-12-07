@@ -100,12 +100,15 @@ dialog.addEventListener('close', () => {
 
 
 removeButton.addEventListener('click', async () => {
-  if (!confirm('Remove this game from your library?')) {
+  const isWishlist = document.querySelector('.wishlist-page') !== null;
+  const listName = isWishlist ? 'wishlist' : 'library';
+
+  if (!confirm(`Remove this game from your ${listName}?`)) {
     return;
   }
   let removeEndpoint = 'library-remove.php';
 
-  if (document.querySelector('.wishlist-page')) {
+  if (isWishlist) {
     removeEndpoint = 'wishlist-remove.php';
   }
 

@@ -24,7 +24,7 @@ $stmt = $pdo->prepare(
      FROM WishlistEntries w
      JOIN Games g ON g.game_id = w.game_id
      JOIN Platforms p ON p.platform_id = g.platform_id
-     WHERE w.user_id = ?
+     WHERE w.user_id = ? AND g.is_active = TRUE
      ORDER BY p.platform_name'
 );
 
@@ -39,7 +39,7 @@ $sql = 'SELECT
         FROM WishlistEntries w
         JOIN Games g ON g.game_id = w.game_id
         JOIN Platforms p ON p.platform_id = g.platform_id
-        WHERE w.user_id = ?';
+        WHERE w.user_id = ? AND g.is_active = TRUE';
 
 $params = [$_SESSION['user_id']];
 
@@ -198,7 +198,7 @@ $pie = $total > 0
                 <section class="game-grid">
                     <?php if (!$games): ?>
                         <?php if ($total === 0): ?>
-                            <p>Your wishlist is empty. <a href="catalog.php">Browse the catalog</a> to add games.</p>
+                            <p>Your wishlist is empty. <a href="browse.php">Browse the catalog</a> to add games.</p>
                         <?php else: ?>
                             <p>No games match.</p>
                         <?php endif; ?>

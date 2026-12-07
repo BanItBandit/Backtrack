@@ -102,7 +102,7 @@ $tagsByCategory = !empty($user['is_admin']) ? load_tags_by_category($pdo) : [];
                 <input type="email" id="email" name="email" value="<?= htmlspecialchars($user['email']) ?>">
               </div>
               <div class="field">
-                <label for="display_name class="tag-picker-label">Display Name: </label>
+                <label for="display_name" class="tag-picker-label">Display Name: </label>
                 <input type="text" id="display_name" name="display_name" value="<?= htmlspecialchars($user['display_name'] ?? '') ?>">
               </div>
               <button type="submit" class="button save-account">Save Account Changes</button>
