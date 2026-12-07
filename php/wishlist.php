@@ -58,6 +58,16 @@ $stmt = $pdo->prepare($sql);
 $stmt->execute($params);
 
 $games = $stmt->fetchAll();
+
+$stmt = $pdo->prepare(
+    'SELECT COUNT(*)
+     FROM WishlistEntries w
+     JOIN Games g ON g.game_id = w.game_id
+     WHERE w.user_id = ? AND g.is_active = TRUE'
+);
+$stmt->execute([$_SESSION['user_id']]);
+$wishlistTotal = (int) $stmt->fetchColumn();
+
 $stmt = $pdo->prepare(
     'SELECT status, COUNT(*)
      FROM UserLibraryEntries
@@ -197,7 +207,7 @@ $pie = $total > 0
 
                 <section class="game-grid">
                     <?php if (!$games): ?>
-                        <?php if ($total === 0): ?>
+                        <?php if ($wishlistTotal === 0): ?>
                             <p>Your wishlist is empty. <a href="browse.php">Browse the catalog</a> to add games.</p>
                         <?php else: ?>
                             <p>No games match.</p>
