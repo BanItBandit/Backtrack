@@ -35,8 +35,8 @@ A team capstone project for the CVTC IT Software Development program.
 - [x] Wishlist
 - [x] Game Picker
 - [x] Settings and admin tools
-- [ ] Responsive pass and testing
-- [ ] User documentation and presentation
+- [x] Responsive pass and testing
+- [x] User documentation and presentation
 
 ## Team
 
